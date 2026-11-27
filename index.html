@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080611">
+<title>A little something for pokemown ✦</title>
+<style>
+:root{--bg:#080611;--purple:#a855f7;--lav:#c4b5fd;--pale:#e9d5ff;--pink:#f0abfc;--gold:#f7d78b;--ink:#100b1c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:#f7f1ff;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(115,55,170,.19),transparent 48%),radial-gradient(ellipse at 15% 80%,rgba(96,42,140,.12),transparent 38%),linear-gradient(180deg,#080611 0%,#0d0818 58%,#080611 100%);z-index:-2}
+#ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.8}
+.screen{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
+.lock-panel{width:min(100%,470px);text-align:center;padding:clamp(30px,6vw,52px);border:1px solid rgba(214,180,255,.18);border-radius:28px;background:linear-gradient(145deg,rgba(31,19,48,.84),rgba(13,9,23,.92));box-shadow:0 25px 100px rgba(0,0,0,.45),0 0 70px rgba(168,85,247,.10);backdrop-filter:blur(18px);position:relative;overflow:hidden}
+.lock-panel:before{content:"";position:absolute;inset:0 15% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(233,213,255,.7),transparent)}
+.lock-symbol{width:58px;height:58px;margin:0 auto 25px;border:1px solid rgba(196,181,253,.32);border-radius:19px;display:grid;place-items:center;color:var(--pale);font-size:24px;box-shadow:0 0 35px rgba(168,85,247,.18);animation:lockfloat 3s ease-in-out infinite}
+.eyebrow{font-size:.68rem;letter-spacing:.27em;text-transform:uppercase;color:#c7a8ed}
+h1,h2,p{margin-top:0}
+.lock-panel h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2rem,7vw,2.65rem);line-height:1.12;margin:15px 0 12px}
+.lock-panel .intro{color:#c6b9d4;line-height:1.7;font-size:.95rem;margin-bottom:28px}
+.input-wrap{display:flex;gap:9px;padding:6px;border:1px solid rgba(196,181,253,.25);background:rgba(4,3,10,.48);border-radius:14px;transition:.25s}
+.input-wrap:focus-within{border-color:rgba(196,181,253,.75);box-shadow:0 0 0 4px rgba(168,85,247,.1)}
+input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;padding:13px 12px;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase}
+input::placeholder{color:#776b85;letter-spacing:.04em;text-transform:none}
+button{font:inherit;cursor:pointer}
+.unlock-btn,.surprise-btn{border:0;border-radius:11px;padding:13px 19px;color:#180c25;background:linear-gradient(135deg,#e9d5ff,#c084fc 55%,#f0abfc);font-weight:750;box-shadow:0 7px 25px rgba(168,85,247,.24);transition:transform .2s,box-shadow .2s,filter .2s}
+.unlock-btn:hover,.surprise-btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(192,132,252,.36);filter:brightness(1.07)}
+.unlock-btn:active,.surprise-btn:active{transform:translateY(0) scale(.98)}
+.hint{font-size:.76rem;color:#8f829f;margin:17px 0 0}
+.feedback{min-height:23px;margin:12px 0 0;color:#f0abfc;font-size:.83rem}
+.lock-panel.shake{animation:shake .35s ease}
+#main{display:none;opacity:0;transition:opacity 1s ease}
+#main.visible{display:block;opacity:1}
+.hero{min-height:100svh;padding:65px 20px 44px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.hero-head{z-index:2}
+.hero .eyebrow{margin:8px 0 17px}
+.hero h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,7.2vw,5.3rem);line-height:1.03;letter-spacing:-.045em;font-weight:400;margin:0;color:#f8efff;text-shadow:0 0 42px rgba(192,132,252,.18)}
+.hero h2 span{color:#d8b4fe}
+.recipient{color:#bda9d0;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(.66rem,1.7vw,.83rem);margin:19px 0 0}
+.bouquet-wrap{width:min(100%,1000px);height:clamp(350px,57vw,590px);position:relative;margin:4px auto 0;display:grid;place-items:center}
+.bouquet-wrap:before{content:"";position:absolute;width:62%;height:52%;border-radius:50%;background:rgba(144,67,210,.15);filter:blur(65px);pointer-events:none}
+#bouquet{width:100%;height:100%;display:block;position:relative;z-index:1}
+.orbit-note{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:#897a9d;margin-top:-8px}
+.after{padding:20px 20px 100px;text-align:center}
+.after .line{color:#b9a8ca;font-family:Georgia,serif;font-size:clamp(1.2rem,3vw,1.65rem);font-style:italic;margin:0 0 25px}
+.surprise-btn{padding:16px 27px;letter-spacing:.08em;font-size:.78rem}
+.message-card{display:none;width:min(100%,650px);margin:35px auto 0;padding:clamp(25px,5vw,44px);text-align:left;border:1px solid rgba(216,180,254,.23);border-radius:22px;background:linear-gradient(145deg,rgba(38,23,57,.88),rgba(17,11,29,.94));box-shadow:0 20px 80px rgba(0,0,0,.35),0 0 55px rgba(168,85,247,.09)}
+.message-card.open{display:block;animation:cardReveal .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardReveal{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.message-card .card-kicker{font-size:.67rem;letter-spacing:.24em;text-transform:uppercase;color:#c4a1e9;margin-bottom:20px}
+.message-card h3{font-family:Georgia,serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 22px;color:#f4e8ff}
+.message-card p{color:#d1c4dc;line-height:1.85;font-size:.97rem;margin:0 0 13px}
+.message-card .signoff{color:#e9d5ff;font-family:Georgia,serif;font-style:italic;font-size:1.1rem;margin-top:22px}
+.footer{padding:0 20px 35px;text-align:center;color:#665a75;font-size:.7rem;letter-spacing:.13em}
+.floating-petal{position:fixed;top:-30px;pointer-events:none;z-index:0;color:#d8b4fe;opacity:0;animation:fall linear forwards;text-shadow:0 0 12px currentColor}
+.hidden{display:none!important}
+@keyframes lockfloat{50%{transform:translateY(-5px);box-shadow:0 0 45px rgba(168,85,247,.3)}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}10%{opacity:.65}90%{opacity:.45}100%{opacity:0;transform:translate3d(var(--drift),110vh,0) rotate(520deg)}}
+@media(max-width:600px){.screen{padding:18px}.lock-panel{border-radius:23px}.input-wrap{flex-direction:column;background:transparent;border:0;padding:0}.input-wrap:focus-within{border-color:transparent;box-shadow:none}input{border:1px solid rgba(196,181,253,.25);border-radius:11px;background:rgba(4,3,10,.48);padding:15px}.unlock-btn{width:100%;padding:15px}.hero{padding-top:55px}.bouquet-wrap{height:clamp(320px,100vw,450px);margin-top:15px}.orbit-note{font-size:.58rem}.after{padding-bottom:75px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+<section class="screen" id="lockScreen">
+  <div class="lock-panel" id="lockPanel">
+    <div class="lock-symbol" id="lockIcon" aria-hidden="true">♙</div>
+    <div class="eyebrow">A private little universe</div>
+    <h1>A birthday surprise<br>is waiting...</h1>
+    <p class="intro">This little bouquet is locked just for you, <strong>pokemown</strong>.<br>Some things are worth a tiny bit of mystery.</p>
+    <form id="unlockForm">
+      <div class="input-wrap">
+        <input id="password" type="password" placeholder="Enter the secret code" autocomplete="off" aria-label="Secret access code">
+        <button class="unlock-btn" type="submit">Unlock ✦</button>
+      </div>
+    </form>
+    <p class="hint">Hint: your nickname + the age you're turning.</p>
+    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<main id="main">
+  <section class="hero">
+    <header class="hero-head">
+      <div class="eyebrow">A little something for you...</div>
+      <h2>HAPPY <span>19TH</span> BIRTHDAY,<br>POKEMOWN!</h2>
+      <p class="recipient">Andrea Leigh Severino Solas</p>
+    </header>
+    <div class="bouquet-wrap">
+      <canvas id="bouquet" aria-label="A colourful bouquet made of glowing ASCII symbols, rotating in three dimensions"></canvas>
+    </div>
+    <div class="orbit-note">✦ a bouquet, coded with care · rotate with your eyes ✦</div>
+  </section>
+  <section class="after">
+    <p class="line">Because ordinary birthday wishes just weren't enough.</p>
+    <button class="surprise-btn" id="surpriseButton">✦ &nbsp; OPEN YOUR SURPRISE &nbsp; ✦</button>
+    <article class="message-card" id="messageCard" aria-live="polite" aria-hidden="true">
+      <div class="card-kicker">A little note from your internet friend</div>
+      <h3>For you, pokemown. 💜</h3>
+      <div id="messageText">
+        <p>Happy 19th Birthday, pokemown!! 💜</p>
+        <p>I know I can't exactly send you a real bouquet through a screen, so I decided to code one instead.</p>
+        <p>Hope your 19th year is filled with happiness, laughter, unexpected adventures and countless beautiful moments.</p>
+        <p>Keep being your amazing self. You deserve all the good things coming your way!</p>
+        <p>And yes, these flowers are officially yours. No returns accepted. :P</p>
+        <p>Have the most wonderful birthday, Andrea!!</p>
+      </div>
+      <p class="signoff">— your friend, somewhere on the internet ✧</p>
+    </article>
+  </section>
+  <footer class="footer">MADE OF PIXELS, PETALS & A LITTLE BIT OF CODE · ✦</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const ACCESS_CODE = "POKEMOWN19";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lockForm = document.getElementById("unlockForm");
+  const passwordInput = document.getElementById("password");
+  const feedback = document.getElementById("feedback");
+  const lockPanel = document.getElementById("lockPanel");
+  const lockScreen = document.getElementById("lockScreen");
+  const main = document.getElementById("main");
+
+  lockForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const entered = passwordInput.value.toUpperCase().replace(/\s+/g, "");
+    if (entered === ACCESS_CODE) {
+      feedback.textContent = "The little universe is opening...";
+      document.getElementById("lockIcon").textContent = "✧";
+      lockPanel.style.transition = "opacity .7s, transform .7s, filter .7s";
+      lockPanel.style.opacity = "0";
+      lockPanel.style.transform = "scale(1.06) translateY(-8px)";
+      lockPanel.style.filter = "blur(8px)";
+      window.setTimeout(() => {
+        lockScreen.style.display = "none";
+        main.classList.add("visible");
+        startBouquet();
+        window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+      }, reducedMotion ? 50 : 650);
+    } else {
+      feedback.textContent = "Not quite, secret agent. Try your nickname + 19. 💜";
+      lockPanel.classList.remove("shake");
+      void lockPanel.offsetWidth;
+      lockPanel.classList.add("shake");
+      passwordInput.select();
+    }
+  });
+
+  const surpriseButton = document.getElementById("surpriseButton");
+  const messageCard = document.getElementById("messageCard");
+  let surpriseOpened = false;
+  surpriseButton.addEventListener("click", () => {
+    if (!surpriseOpened) {
+      surpriseOpened = true;
+      messageCard.classList.add("open");
+      messageCard.setAttribute("aria-hidden","false");
+      surpriseButton.textContent = "✦ YOUR SURPRISE IS OPEN ✦";
+      surpriseButton.setAttribute("aria-expanded","true");
+      sprinkleBurst();
+      window.setTimeout(() => messageCard.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"center"}), 250);
+    } else {
+      const isOpen = messageCard.classList.toggle("open");
+      messageCard.setAttribute("aria-hidden", String(!isOpen));
+      surpriseButton.setAttribute("aria-expanded", String(isOpen));
+    }
+  });
+
+  const ambient = document.getElementById("ambient");
+  const ambientCtx = ambient.getContext("2d");
+  let ambientStars = [];
+  function resizeAmbient() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.7);
+    ambient.width = Math.floor(innerWidth*dpr);
+    ambient.height = Math.floor(innerHeight*dpr);
+    ambient.style.width = innerWidth+"px";
+    ambient.style.height = innerHeight+"px";
+    ambientCtx.setTransform(dpr,0,0,dpr,0,0);
+    const count = innerWidth < 600 ? 35 : 70;
+    ambientStars = Array.from({length:count},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.35+Math.random()*1.25,a:.15+Math.random()*.55,s:.001+Math.random()*.004,p:Math.random()*6.28}));
+  }
+  function drawAmbient(t) {
+    ambientCtx.clearRect(0,0,innerWidth,innerHeight);
+    for (const star of ambientStars) {
+      const pulse = .55 + Math.sin(t*star.s+star.p)*.35;
+      ambientCtx.globalAlpha = star.a*pulse;
+      ambientCtx.fillStyle = "#d9b8ff";
+      ambientCtx.beginPath();ambientCtx.arc(star.x,star.y,star.r,0,Math.PI*2);ambientCtx.fill();
+    }
+    ambientCtx.globalAlpha = 1;
+    if (!reducedMotion) requestAnimationFrame(drawAmbient);
+  }
+  resizeAmbient();
+  if (!reducedMotion) requestAnimationFrame(drawAmbient);
+  window.addEventListener("resize",resizeAmbient,{passive:true});
+
+  function spawnPetal() {
+    if (document.hidden || !main.classList.contains("visible")) return;
+    const el = document.createElement("span");
+    el.className = "floating-petal";
+    el.textContent = ["✿","✧","❀","·"][Math.floor(Math.random()*4)];
+    el.style.left = Math.random()*100+"vw";
+    el.style.fontSize = (9+Math.random()*13)+"px";
+    el.style.animationDuration = (9+Math.random()*9)+"s";
+    el.style.setProperty("--drift",(Math.random()*140-70)+"px");
+    document.body.appendChild(el);
+    window.setTimeout(()=>el.remove(),19000);
+  }
+  let petalTimer = null;
+  function startPetals() { if (!reducedMotion && !petalTimer) petalTimer = window.setInterval(spawnPetal,850); }
+  function sprinkleBurst() {
+    for(let i=0;i<24;i++) {
+      const el=document.createElement("span");
+      el.className="floating-petal";el.textContent=["✦","✧","✿","·"][i%4];
+      el.style.left=(35+Math.random()*30)+"vw";el.style.top=(35+Math.random()*25)+"vh";
+      el.style.fontSize=(10+Math.random()*16)+"px";el.style.animationDuration=(2+Math.random()*2)+"s";
+      el.style.setProperty("--drift",(Math.random()*260-130)+"px");document.body.appendChild(el);
+      window.setTimeout(()=>el.remove(),4500);
+    }
+  }
+
+  const canvas = document.getElementById("bouquet");
+  const ctx = canvas.getContext("2d",{alpha:true});
+  let W=0,H=0,dpr=1,points=[],running=false,lastFrame=0,rotation=0;
+  const palette = {
+    purple:["#a855f7","#c084fc","#9333ea"],lavender:["#c4b5fd","#ddd6fe","#a78bfa"],
+    pink:["#f0abfc","#e879f9","#f5d0fe"],white:["#fff7ff","#e9d5ff","#ffffff"],
+    gold:["#f7d78b","#fde68a"],green:["#86c99a","#5da879","#a7d9a5"],darkgreen:["#397a59","#4c956c"]
+  };
+  const glyphs = ["✿","✧","*","+","·",":","o","O","@","#","x","%","&"];
+  const rand = (a,b)=>a+Math.random()*(b-a);
+  const choose = a=>a[Math.floor(Math.random()*a.length)];
+  function addPoint(x,y,z,char,color,size=1,glow=0,layer=0) {
+    points.push({x,y,z,char,color,size,glow,layer});
+  }
+  function addFlower(cx,cy,cz,scale,colorSet,seed) {
+    const colors=palette[colorSet], petalCount=9+(seed%3);
+    const depth=rand(.75,1.05);
+    for(let p=0;p<petalCount;p++) {
+      const angle=(p/petalCount)*Math.PI*2;
+      const ux=Math.cos(angle),uy=Math.sin(angle);
+      for(let ring=0;ring<5;ring++) {
+        const r=.18+ring*.115;
+        const width=Math.sin((ring+1)/6*Math.PI)*.17;
+        for(let q=-2;q<=2;q++) {
+          const side=q/2*width;
+          const x=cx+scale*(ux*r-Math.sin(angle)*side);
+          const y=cy+scale*(uy*r+Math.cos(angle)*side);
+          const z=cz+scale*(Math.sin(angle)*r*.18+Math.cos(angle)*side*.6)*depth;
+          addPoint(x,y,z,choose(glyphs.slice(0,8)),choose(colors),rand(.72,1.12),.35,1);
+        }
+      }
+    }
+    for(let i=0;i<30;i++) {
+      const a=rand(0,Math.PI*2),r=rand(0,.14)*scale;
+      addPoint(cx+Math.cos(a)*r,cy+Math.sin(a)*r,cz+rand(-.035,.035)*scale,choose(["@","O","0","*","•"]),choose(palette.gold),rand(.85,1.25),.8,2);
+    }
+    for(let i=0;i<14;i++) {
+      const a=rand(0,Math.PI*2),r=rand(.48,.82)*scale;
+      addPoint(cx+Math.cos(a)*r,cy+Math.sin(a)*r,cz+rand(-.08,.08)*scale,choose(["·","✧","+","*"]),choose(colors),.7,.2,0);
+    }
+  }
+  function addStem(x0,y0,z0,x1,y1,z1,leafSide) {
+    for(let i=0;i<=30;i++) {
+      const t=i/30;
+      const x=x0+(x1-x0)*t+Math.sin(t*Math.PI)*.035*leafSide;
+      const y=y0+(y1-y0)*t;
+      const z=z0+(z1-z0)*t;
+      addPoint(x,y,z,choose(["|","/","\\",";",":"]),choose(palette.green),rand(.75,1.05),.1,-1);
+    }
+    for(let j=0;j<3;j++) {
+      const t=.27+j*.2,side=(j%2===0?1:-1)*leafSide;
+      const bx=x0+(x1-x0)*t,by=y0+(y1-y0)*t,bz=z0+(z1-z0)*t;
+      for(let k=0;k<10;k++) {
+        const u=k/9;
+        addPoint(bx+side*u*.27,by+u*.13-Math.sin(u*Math.PI)*.06,bz+u*.045,choose(["<",">","~","/","·"]),choose(palette.green),.9,.12,-1);
+      }
+    }
+  }
+  function buildBouquet() {
+    points=[];
+    const flowers=[
+      {x:-.62,y:.65,z:-.12,s:.43,c:"purple"},
+      {x:-.25,y:.92,z:.18,s:.48,c:"pink"},
+      {x:.17,y:1.02,z:-.18,s:.47,c:"lavender"},
+      {x:.58,y:.72,z:.12,s:.43,c:"white"},
+      {x:-.92,y:.28,z:.20,s:.37,c:"lavender"},
+      {x:-.35,y:.35,z:-.35,s:.4,c:"white"},
+      {x:.31,y:.38,z:.32,s:.42,c:"pink"},
+      {x:.88,y:.30,z:-.12,s:.36,c:"purple"}
+    ];
+    flowers.forEach((f,i)=>{
+      addStem(f.x*.8,-1.05,f.z*.45,f.x,f.y-.1,f.z,i%2?1:-1);
+      addFlower(f.x,f.y,f.z,f.s,f.c,i+1);
+    });
+    for(let i=0;i<55;i++) {
+      const a=rand(0,Math.PI*2),r=rand(.95,1.4);
+      addPoint(Math.cos(a)*r,rand(-.85,1.35),Math.sin(a)*r*.55,choose(["✧","·","+","*"]),choose(["#c4b5fd","#f0abfc","#e9d5ff"]),rand(.65,1),.4,3);
+    }
+    // A tied ribbon and a small wrapped-paper base complete the bouquet silhouette.
+    for(let i=0;i<26;i++) {
+      const t=i/25;
+      addPoint(Math.sin(t*Math.PI*2)*(.2+.08*Math.sin(t*Math.PI*4)),-.9-t*.16,.12,choose(["~","=","✧"]),choose(["#d8b4fe","#f0abfc","#c084fc"]),.9,.45,2);
+    }
+    for(let i=0;i<18;i++) {
+      const t=i/17;
+      addPoint(-.34+t*.68,-1.05-t*.38,.03,choose(["/","\\","|",":"]),choose(["#b9a0d0","#c4b5fd"]),.9,.15,-2);
+    }
+  }
+  function resizeBouquet() {
+    const rect=canvas.getBoundingClientRect();
+    dpr=Math.min(window.devicePixelRatio||1,1.65);
+    W=Math.max(1,rect.width);H=Math.max(1,rect.height);
+    canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function project(point,angle) {
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const x=point.x*cos-point.z*sin;
+    const z=point.x*sin+point.z*cos;
+    const y=point.y;
+    const camera=4.5;
+    const perspective=camera/(camera-z);
+    const scale=Math.min(W,H)*.34;
+    return {x:W/2+x*scale*perspective,y:H*.51-y*scale*perspective,z,scale:perspective};
+  }
+  function renderBouquet(time) {
+    if(!running)return;
+    const dt=Math.min((time-lastFrame)/1000,.04)||0;lastFrame=time;
+    if(!reducedMotion) rotation+=dt*.34;
+    ctx.clearRect(0,0,W,H);
+    const sorted=points.map(p=>({p,screen:project(p,rotation)})).sort((a,b)=>a.screen.z-b.screen.z);
+    for(const item of sorted) {
+      const p=item.p,s=item.screen;
+      const fontSize=Math.max(5,Math.min(17,p.size*8.4*s.scale*(Math.min(W,H)/430+.36)));
+      ctx.font=`${fontSize}px "SFMono-Regular",Consolas,"Liberation Mono",monospace`;
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.globalAlpha=Math.max(.22,Math.min(1,.55+s.scale*.35));
+      if(p.glow>.25){ctx.shadowColor=p.color;ctx.shadowBlur=4+p.glow*8}else ctx.shadowBlur=0;
+      ctx.fillStyle=p.color;ctx.fillText(p.char,s.x,s.y);
+    }
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+    if(!reducedMotion) requestAnimationFrame(renderBouquet);
+  }
+  function startBouquet() {
+    if(running)return;
+    running=true;buildBouquet();resizeBouquet();startPetals();
+    if(reducedMotion){rotation=.45;renderBouquet(0)}else requestAnimationFrame(renderBouquet);
+  }
+  window.addEventListener("resize",()=>{if(running)resizeBouquet()},{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&running&&!reducedMotion){lastFrame=performance.now();requestAnimationFrame(renderBouquet)}});
+})();
+</script>
+</body>
+</html>
